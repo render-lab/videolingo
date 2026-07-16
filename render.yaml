@@ -1,0 +1,35 @@
+services:
+  - type: web
+    name: videolingo
+    runtime: docker
+    plan: starter
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /_stcore/health
+    envVars:
+      - key: PYTHONUNBUFFERED
+        value: "1"
+      - key: PYTHONWARNINGS
+        value: "ignore"
+      - key: STREAMLIT_SERVER_HEADLESS
+        value: "true"
+      - key: STREAMLIT_BROWSER_GATHER_USAGE_STATS
+        value: "false"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: videolingo-db
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: videolingo-keyvalue
+          property: connectionString
+
+  - type: keyvalue
+    name: videolingo-keyvalue
+    plan: free
+    ipAllowList: []
+
+databases:
+  - name: videolingo-db
+    plan: free
